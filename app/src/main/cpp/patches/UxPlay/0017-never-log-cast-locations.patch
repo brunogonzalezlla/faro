@@ -1,0 +1,18 @@
+diff --git a/lib/http_handlers.h b/lib/http_handlers.h
+--- a/lib/http_handlers.h
++++ b/lib/http_handlers.h
+@@ -1033 +1033,2 @@
+-        logger_log(raop->logger, LOGGER_ERR, "Content-Location has unsupported form:\n%s\n", playback_location);
++        /* the location is what the owner is casting: never logged */
++        logger_log(raop->logger, LOGGER_ERR, "Content-Location has unsupported form");
+diff --git a/lib/httpd.c b/lib/httpd.c
+--- a/lib/httpd.c
++++ b/lib/httpd.c
+@@ -562 +562,2 @@
+-                logger_log(httpd->logger, LOGGER_ERR, "httpd error in parsing: %s\n%s\n%s",
++                /* the request may carry what the owner is casting: its data is never logged */
++                logger_log(httpd->logger, LOGGER_ERR, "httpd error in parsing: %s\n%s",
+@@ -564,2 +565 @@
+-                           http_request_get_error_description(connection->request),
+-                           data);
++                           http_request_get_error_description(connection->request));

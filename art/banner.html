@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<!-- Android TV banner: app/src/main/res/drawable-xhdpi/banner.png (640x360). See art/README.md. -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400&display=block" rel="stylesheet">
+<style>html,body{margin:0;width:640px;height:360px;overflow:hidden}canvas{display:block}</style>
+<script src="mark.js"></script></head>
+<body><canvas id="c" width="640" height="360"></canvas><script>
+document.fonts.load('400 118px "Outfit"').then(() => {
+  const x = document.getElementById("c").getContext("2d");
+  faroBackground(x, 640, 360);
+  faroLockup(x, 176, 118, 320, 180);
+});
+</script></body></html>

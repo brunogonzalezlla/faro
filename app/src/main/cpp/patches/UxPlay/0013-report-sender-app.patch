@@ -1,0 +1,17 @@
+diff --git a/lib/raop.h b/lib/raop.h
+--- a/lib/raop.h
++++ b/lib/raop.h
+@@ -108,0 +109,2 @@
++    /* bundle id of the app that sent a /play (e.g. com.google.ios.youtube); /play has no title */
++    void  (*on_video_sender_app) (void *cls, const char *bundle_id);
+diff --git a/lib/http_handlers.h b/lib/http_handlers.h
+--- a/lib/http_handlers.h
++++ b/lib/http_handlers.h
+@@ -792,0 +793,7 @@
++        if (raop->callbacks.on_video_sender_app) {
++            char *bundle_id = _plist_dup_string(req_root_node, "clientBundleID");
++            if (bundle_id) {
++                raop->callbacks.on_video_sender_app(raop->callbacks.cls, bundle_id);
++                free(bundle_id);
++            }
++        }

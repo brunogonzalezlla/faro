@@ -1,0 +1,52 @@
+diff --git a/lib/raop.h b/lib/raop.h
+--- a/lib/raop.h
++++ b/lib/raop.h
+@@ -110,0 +111,3 @@
++    /* one selectedMediaArray entry (group/option media type "soun", "sbtl", "clcp"); NULL when absent */
++    void  (*on_video_media_selection) (void *cls, const char *group_type, const char *option_type,
++                                       const char *language_code, const char *name);
+diff --git a/lib/http_handlers.h b/lib/http_handlers.h
+--- a/lib/http_handlers.h
++++ b/lib/http_handlers.h
+@@ -159,0 +160,36 @@
++static char *_plist_dup_string(plist_t dict, const char *key);
++
++/* passes each selectedMediaArray entry (the viewer's audio/subtitle choice on the sender) to the app;
++   it is reported even when no playlist is current, because the player may still be showing it */
++static void
++report_media_selection(raop_t *raop, http_request_t *request) {
++    int request_datalen = 0;
++    const char *request_data = http_request_get_data(request, &request_datalen);
++    if (!raop->callbacks.on_video_media_selection || !request_data || request_datalen <= 0) {
++        return;
++    }
++    plist_t root = NULL;
++    plist_from_memory(request_data, request_datalen, &root, NULL);
++    plist_t entries = root ? plist_dict_get_item(root, "value") : NULL;
++    if (entries && PLIST_IS_ARRAY(entries)) {
++        int count = plist_array_get_size(entries);
++        for (int i = 0; i < count; i++) {
++            plist_t entry = plist_array_get_item(entries, i);
++            if (!PLIST_IS_DICT(entry)) continue;
++            char *group_type = _plist_dup_string(entry, "MediaSelectionGroupMediaType");
++            char *option_type = _plist_dup_string(entry, "MediaSelectionOptionsMediaType");
++            char *option_code = _plist_dup_string(entry, "MediaSelectionOptionsUnicodeLanguageIdentifier");
++            char *option_name = _plist_dup_string(entry, "MediaSelectionOptionsName");
++            raop->callbacks.on_video_media_selection(raop->callbacks.cls, group_type, option_type,
++                                                     option_code, option_name);
++            free(group_type);
++            free(option_type);
++            free(option_code);
++            free(option_name);
++        }
++    }
++    if (root) {
++        plist_free(root);
++    }
++}
++
+@@ -181,0 +218,4 @@
++
++    if (!strcmp(property, "selectedMediaArray")) {
++        report_media_selection(raop, request);
++    }

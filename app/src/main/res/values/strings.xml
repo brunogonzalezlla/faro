@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Faro</string>
+
+    <!-- Notification -->
+    <string name="notification_channel">Faro receiver</string>
+    <string name="notification_title">Faro is ready</string>
+    <string name="notification_text">Waiting for your iPhone</string>
+
+    <!-- Music -->
+    <string name="unknown_track">Unknown</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_cover_art">Cover art</string>
+
+    <!-- Faro -->
+    <string name="first_run_title">What\'s this TV called?</string>
+    <string name="first_run_subtitle">This is the name you\'ll see on your iPhone. You can change it in Settings.</string>
+    <string name="name_living_room">Living Room</string>
+    <string name="name_bedroom">Bedroom</string>
+    <string name="name_kitchen">Kitchen</string>
+    <string name="name_office">Office</string>
+    <string name="name_other">Other…</string>
+    <string name="name_other_hint">Type a name</string>
+    <string name="overlay_title">Let Faro open by itself</string>
+    <string name="overlay_body">So Faro can appear when you send something from your iPhone while you\'re using another app.</string>
+    <string name="overlay_allow">Allow</string>
+    <string name="overlay_skip">Not now</string>
+    <string name="overlay_missing_hint">Faro can\'t open by itself. Allow it in Settings.</string>
+    <string name="idle_waiting">Waiting for connection</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_name">Name</string>
+    <string name="settings_boot">Open when the TV turns on</string>
+    <string name="settings_language">Language</string>
+    <string name="language_auto">Automatic</string>
+    <string name="settings_footer">Faro %1$s · Made by Bruno González</string>
+    <string name="settings_on">On</string>
+    <string name="settings_off">Off</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="adv_fit">Fit to screen</string>
+    <string name="adv_fit_hint">If the TV cuts off the edges when mirroring</string>
+    <string name="adv_audio_sync">Audio sync</string>
+    <string name="adv_audio_sync_hint">If sound and picture are out of step</string>
+    <string name="adv_audio_ms">%1$d ms</string>
+    <string name="adv_mirroring">Mirroring quality</string>
+    <string name="adv_mirroring_hint">Compatible avoids H.265, for TVs that struggle with it</string>
+    <string name="adv_mirroring_compatible">Compatible</string>
+    <string name="adv_open_on_send">Open when you send something</string>
+    <string name="adv_open_on_send_hint">Even while you\'re using another app</string>
+    <string name="adv_takeover">Let another device take over</string>
+    <string name="adv_takeover_hint">Another iPhone can replace what\'s playing</string>
+    <string name="player_from_iphone">From iPhone</string>
+    <string name="player_from_app">From %1$s</string>
+    <string name="cd_settings">Settings</string>
+    <string name="player_subtitles">Subtitles</string>
+    <string name="player_audio">Audio</string>
+    <string name="player_subtitles_off">Off</string>
+    <string name="player_track_auto">auto</string>
+    <string name="player_track_original">original</string>
+    <string name="player_track_dubbed">dubbed</string>
+</resources>

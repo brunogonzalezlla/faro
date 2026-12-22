@@ -1,0 +1,32 @@
+diff --git a/lib/airplay_video.c b/lib/airplay_video.c
+--- a/lib/airplay_video.c
++++ b/lib/airplay_video.c
+@@ -526,0 +527,2 @@
++    /* keep every audio rendition so the viewer can switch language on the TV;
++       only the chosen language stays DEFAULT=YES (one rendition per audio group) */
+@@ -529,3 +531 @@
+-        if (strlen(languages[i].code) == 0 || !strcmp(languages[i].code, code)) {
+-            len += languages[i].len;	
+-        }
++        len += languages[i].len + 1;   /* DEFAULT=NO -> DEFAULT=YES grows by one */
+@@ -537,3 +537,7 @@
+-        if (strlen(languages[i].code) == 0 || !strcmp(languages[i].code, code)) {
+-            strncpy(ptr, languages[i].start, languages[i].len);
+-            ptr += languages[i].len;
++        const char *start = languages[i].start;
++        int slice_len = languages[i].len;
++        const char *flag = strlen(languages[i].code) ? strstr(start, "DEFAULT=") : NULL;
++        if (!flag || flag >= start + slice_len) {
++            memcpy(ptr, start, slice_len);
++            ptr += slice_len;
++            continue;
+@@ -540,0 +545,9 @@
++        flag += strlen("DEFAULT=");
++        memcpy(ptr, start, flag - start);
++        ptr += flag - start;
++        const char *value = strcmp(languages[i].code, code) ? "NO" : "YES";
++        memcpy(ptr, value, strlen(value));
++        ptr += strlen(value);
++        const char *rest = flag + (strncmp(flag, "YES", 3) ? (strncmp(flag, "NO", 2) ? 0 : 2) : 3);
++        memcpy(ptr, rest, slice_len - (rest - start));
++        ptr += slice_len - (rest - start);

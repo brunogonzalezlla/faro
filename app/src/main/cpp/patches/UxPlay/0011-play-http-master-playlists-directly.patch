@@ -1,0 +1,45 @@
+diff --git a/lib/http_handlers.h b/lib/http_handlers.h
+index 586f61e..8be6834 100644
+--- a/lib/http_handlers.h
++++ b/lib/http_handlers.h
+@@ -18,6 +18,7 @@
+ 
+ #include "airplay_video.h"
+ #include "fcup_request.h"
++#include "airplay_location.h"
+ 
+ static void
+ *hls_get_current_video(raop_t *raop) {
+@@ -943,9 +944,10 @@ http_handler_play(raop_conn_t *conn, http_request_t *request, http_response_t *r
+ 
+     set_start_position_seconds(airplay_video, (float) start_position_seconds);
+ 
+-    /* we only support HLS if the playback location is terminated by "/master.m3u8" */
++    /* direct http(s) URLs (e.g. Safari) are played by the media player itself; only
++       sender-proxied locations (e.g. YouTube "mlhls://.../master.m3u8") go through FCUP */
+     const char *uri_suffix = strstr(playback_location, "/master.m3u8");
+-    if (uri_suffix) {
++    if (uri_suffix && !airplay_location_is_direct(playback_location)) {
+         size_t len = strlen(get_uri_local_prefix(airplay_video)) + strlen(uri_suffix);
+         char *location = (char *) calloc(len + 1, sizeof(char));
+         if (!location) {
+@@ -968,8 +970,7 @@ http_handler_play(raop_conn_t *conn, http_request_t *request, http_response_t *r
+         free (uri_prefix);
+         set_next_media_uri_id(airplay_video, 0);
+         fcup_request((void *) conn, playback_location, apple_session_id, get_next_FCUP_RequestID(airplay_video));
+-    } else if (!strncmp(playback_location, "http://", strlen("http://")) ||
+-               !strncmp(playback_location, "https://", strlen("https://"))) {
++    } else if (airplay_location_is_direct(playback_location)) {
+         set_playback_location(airplay_video, playback_location, strlen(playback_location));
+         raop->callbacks.on_video_play(raop->callbacks.cls,
+                                       get_playback_location(airplay_video),
+@@ -1034,7 +1035,8 @@ http_handler_hls(raop_conn_t *conn,  http_request_t *request, http_response_t *r
+     }
+     airplay_video_t *airplay_video = (airplay_video_t *) hls_get_current_video(raop);
+     assert(airplay_video);
+-    if (!strcmp(url, "/master.m3u8")){
++    /* the master playlist URL may carry a query string */
++    if (airplay_url_path_equals(url, "/master.m3u8")){
+         char * master_playlist  = get_master_playlist(airplay_video);
+         if (master_playlist) {
+             *response_data = master_playlist;

@@ -1,0 +1,18 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures
+.externalNativeBuild/
+.cxx/
+
+*.jks
+# Faro
+.superpowers/
+local.properties
+*.keystore
+keystore.properties
+docs/superpowers/

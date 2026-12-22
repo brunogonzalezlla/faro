@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- README header: docs/images/hero.png (1280x520). See art/README.md. -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400&display=block" rel="stylesheet">
+<style>html,body{margin:0;width:1280px;height:520px;overflow:hidden}canvas{display:block}</style>
+<script src="mark.js"></script></head>
+<body><canvas id="c" width="1280" height="520"></canvas><script>
+Promise.all([document.fonts.load('400 150px "Outfit"'), document.fonts.load('300 34px "Outfit"')]).then(() => {
+  const x = document.getElementById("c").getContext("2d");
+  faroBackground(x, 1280, 520);
+  faroLockup(x, 224, 150, 640, 220);
+  x.font = '300 34px "Outfit"'; x.fillStyle = "#A9B4C8"; x.textAlign = "center";
+  x.fillText("An AirPlay-compatible receiver for Android TV", 640, 400);
+});
+</script></body></html>

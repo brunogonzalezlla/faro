@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- themed-icon layer: frame and sparkle in solid white, no halo -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="19" android:translateY="19" android:scaleX="0.7" android:scaleY="0.7">
+        <path
+            android:pathData="M27,72H24A8,8 0,0 1,16 64V32A12,12 0,0 1,28 20H72A12,12 0,0 1,84 32V64A8,8 0,0 1,76 72H73"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M50,54.84Q51.98,70.02 67.16,72Q51.98,73.98 50,89.16Q48.02,73.98 32.84,72Q48.02,70.02 50,54.84Z" />
+    </group>
+</vector>

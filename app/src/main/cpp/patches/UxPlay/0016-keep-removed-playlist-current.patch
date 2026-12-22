@@ -1,0 +1,8 @@
+diff --git a/lib/http_handlers.h b/lib/http_handlers.h
+--- a/lib/http_handlers.h
++++ b/lib/http_handlers.h
+@@ -593 +593,3 @@
+-            raop->current_video = -1;
++            /* iOS removes the item when the sender locks or YouTube changes audio language, yet the TV
++               keeps playing it: keep it current so its media playlists and setProperty keep working */
++            logger_log(raop->logger, LOGGER_INFO, "playlistRemove of the current video; keeping it current");

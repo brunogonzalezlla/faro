@@ -1,0 +1,30 @@
+diff --git a/lib/airplay_location.h b/lib/airplay_location.h
+new file mode 100644
+index 0000000..58e8e70
+--- /dev/null
++++ b/lib/airplay_location.h
+@@ -0,0 +1,24 @@
++/*
++ * Helpers to classify AirPlay video locations and match request URLs.
++ * Kept dependency-free so they can be unit-tested on the host.
++ */
++#ifndef AIRPLAY_LOCATION_H
++#define AIRPLAY_LOCATION_H
++
++#include <stdbool.h>
++#include <string.h>
++
++/* true for plain http(s) URLs, which the media player can fetch itself (e.g. Safari);
++   false for sender-proxied schemes such as YouTube's "mlhls://" */
++static inline bool airplay_location_is_direct(const char *location) {
++    return !strncmp(location, "http://", strlen("http://")) ||
++           !strncmp(location, "https://", strlen("https://"));
++}
++
++/* compares only the path of url (the part before any "?query") with path */
++static inline bool airplay_url_path_equals(const char *url, const char *path) {
++    size_t url_path_len = strcspn(url, "?");
++    return url_path_len == strlen(path) && !strncmp(url, path, url_path_len);
++}
++
++#endif /* AIRPLAY_LOCATION_H */

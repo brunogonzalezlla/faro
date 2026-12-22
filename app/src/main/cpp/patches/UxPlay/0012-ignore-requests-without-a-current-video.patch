@@ -1,0 +1,17 @@
+diff --git a/lib/http_handlers.h b/lib/http_handlers.h
+--- a/lib/http_handlers.h
++++ b/lib/http_handlers.h
+@@ -184 +184,5 @@
+-    assert(airplay_video);
++    if (!airplay_video) {
++        /* the /play this belongs to was rejected (e.g. an unsupported Content-Location) */
++        logger_log(raop->logger, LOGGER_INFO, "setProperty %s ignored: no current video", property);
++        goto post_error;
++    }
+@@ -1037 +1041,5 @@
+-    assert(airplay_video);
++    if (!airplay_video) {
++        logger_log(raop->logger, LOGGER_INFO, "hls request %s refused: no current video", url);
++        http_response_init(response, "HTTP/1.1", 404, "Not Found");
++        return;
++    }
