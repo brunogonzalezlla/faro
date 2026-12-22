@@ -148,6 +148,25 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         }
     }
 
+    // main thread only
+    private val _videoGate = BackgroundVideoGate()
+    private val _releaseHeldVideo = Runnable {
+        if (_videoGate.release()) {
+            _videoPlaybackActive.value = true
+            airPlayVideoPlayer.setHidden(false)
+            log("Music stopped; showing the video that was held")
+        }
+    }
+
+    private fun _onMusicPlaying(playing: Boolean) {
+        _mainHandler.post {
+            _videoGate.musicPlaying = playing
+            _mainHandler.removeCallbacks(_releaseHeldVideo)
+            // a skip to another track stops the sound for a moment too
+            if (!playing && _videoGate.holding) _mainHandler.postDelayed(_releaseHeldVideo, MUSIC_STOPPED_MS)
+        }
+    }
+
     fun videoSessionPending(): Boolean =
         !_videoPlaybackActive.value && !_audioOnly.value && !_mirroringActive.value &&
             !_videoPollSuppressed &&
@@ -549,6 +568,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         mediaSession?.isActive = false
         _audioOnly.value = false
         _videoPlaybackActive.value = false
+        _mainHandler.post { _videoGate.drop() }
         _mirroringActive.value = false
         _videoPlaybackInfo.value = VideoPlaybackInfo()
         _lastVideoPollAt = 0
@@ -596,7 +616,8 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     fun stopVideoPlayback() = _endVideoPlayback("AirPlay Video stopped (local)")
 
     private fun _endVideoPlayback(message: String) {
-        if (!_videoPlaybackActive.value) return
+        if (!_videoPlaybackActive.value && !_videoGate.holding) return
+        _videoGate.drop()
         _mainHandler.removeCallbacks(_senderSleepCheck)
         _mainHandler.post { _senderSleep.onPlaybackEnded() }
         // lingering polls after a stop must not bounce the UI back to a pending session
@@ -647,7 +668,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         val selection = senderSelectionOf(groupType, optionType, languageCode, name) ?: return
         Log.i(TAG, "sender selection: $selection")
         _mainHandler.post {
-            if (_videoPlaybackActive.value) _setTracks(applySenderSelection(_videoTracks.value, listOf(selection)))
+            if (_videoPlaybackActive.value || _videoGate.holding) _setTracks(applySenderSelection(_videoTracks.value, listOf(selection)))
         }
     }
 
@@ -667,8 +688,10 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     }
 
     private fun _onVideoPlay(location: String, startPositionSeconds: Float) {
+        _mainHandler.removeCallbacks(_releaseHeldVideo)
+        val show = _videoGate.onPlay()
         _mainHandler.removeCallbacks(_senderSleepCheck)
-        if (_senderSleep.onPlay(location) == PlayDecision.REATTACH && _videoPlaybackActive.value) {
+        if (_senderSleep.onPlay(location) == PlayDecision.REATTACH && _videoPlaybackActive.value && show) {
             // same video re-sent after the iPhone woke up: keep the TV position, hand control back
             _videoPollSuppressed = false
             airPlayVideoPlayer.reportPlaybackInfoNow()
@@ -683,12 +706,13 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         _videoTitle.value = ""
         _videoTracks.value = TrackState.empty()
         _videoSubtitle.value = ""
-        _videoPlaybackActive.value = true
+        _videoPlaybackActive.value = show
+        airPlayVideoPlayer.setHidden(!show)
         airPlayVideoPlayer.play(location, startPositionSeconds)
         // claim media-button routing for keys that arrive as media-session events
         mediaSession?.isActive = true
         // the URL is the owner's viewing: never logged
-        log("AirPlay Video play @ ${startPositionSeconds}s")
+        log("AirPlay Video play @ ${startPositionSeconds}s" + if (show) "" else " (held: music is playing)")
     }
 
     override fun onVideoScrub(positionSeconds: Float) {
@@ -702,6 +726,11 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     override fun onVideoRate(rate: Float) {
         airPlayVideoPlayer.setRate(rate)
         _mainHandler.post {
+            _videoGate.onRate(rate)
+            if (_videoGate.holding && !_videoGate.musicPlaying) {
+                _mainHandler.removeCallbacks(_releaseHeldVideo)
+                _mainHandler.postDelayed(_releaseHeldVideo, MUSIC_STOPPED_MS)
+            }
             _mainHandler.removeCallbacks(_senderSleepCheck)
             _senderSleep.onRate(rate)
             if (rate <= 0f) _mainHandler.postDelayed(_senderSleepCheck, _senderSleep.checkDelayMs)
@@ -836,12 +865,17 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
 
     override fun onConnectionDestroy() {
         _connectionCount.value = (_connectionCount.value - 1).coerceAtLeast(0)
+        // only the music's own connection is left, or none
+        if (_connectionCount.value <= 1) {
+            _mainHandler.post { if (_videoGate.holding) _endVideoPlayback("AirPlay Video stopped (held, sender left)") }
+        }
         if (_connectionCount.value == 0) {
             // clients may drop without POST /stop; a sender we detached from is gone on purpose.
             // Posted so it runs after a pending /stop decision (same main-thread queue).
             _mainHandler.post {
                 if (_senderSleep.shouldEndOnLastDisconnect()) _endVideoPlayback("AirPlay Video stopped (disconnect)")
             }
+            _onMusicPlaying(false)
             // last client gone: release audio output devices to save power
             audioRenderer.stop()
             _audioOnly.value = false
@@ -897,6 +931,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
 
     override fun onAudioPlaying(playing: Boolean) {
         if (_audioOnly.value) _setPlaying(playing)
+        _onMusicPlaying(playing && _audioOnly.value)
     }
 
     override fun onProgress(start: Long, curr: Long, end: Long, playing: Boolean, reliable: Boolean) {
@@ -921,6 +956,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
 
     override fun onAudioTeardown() {
         _setPlaying(false)
+        _onMusicPlaying(false)
     }
 
     override fun onDacpId(dacpId: String, activeRemote: String) {
@@ -1215,6 +1251,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         // shared with dpad/double-tap seeks
         const val VIDEO_SEEK_STEP_MS = 10_000L
         const val VIDEO_POLL_PENDING_TIMEOUT_MS = 3_000L
+        private const val MUSIC_STOPPED_MS = 700L
 
         private const val AUDIO_CONFIG_DEBOUNCE_MS = 500L
         private const val SERVER_RESTART_DEBOUNCE_MS = 500L
