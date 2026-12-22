@@ -38,6 +38,8 @@ with a few advanced options for when a TV needs them. *Faro* is Spanish for ligh
 - **Subtitles and audio tracks**: pick them from the player with the remote.
 - **Music**: cover art, title, artist and progress, with play, pause and skip from the remote.
 - **Made for the remote**: OK plays and pauses, left and right skip 10 seconds, Back exits.
+- **Volume from the phone**: the iPhone's buttons change the TV's volume, or only what you send;
+  you choose in Settings. On a separate TV box, the TV's own volume stays the upper limit.
 - **Opens on its own** when you send something, even while you are using another app.
 - **Optional start when the TV turns on**, so it is always ready.
 - **English and Spanish**, following the TV or chosen in Settings.

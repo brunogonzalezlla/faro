@@ -32,6 +32,7 @@
     <string name="settings_name">Name</string>
     <string name="settings_boot">Open when the TV turns on</string>
     <string name="settings_language">Language</string>
+    <string name="settings_phone_volume">Phone controls TV volume</string>
     <string name="language_auto">Automatic</string>
     <string name="settings_footer">Faro %1$s · Made by Bruno González</string>
     <string name="settings_on">On</string>

@@ -18,6 +18,7 @@
     <string name="settings_name">Nombre</string>
     <string name="settings_boot">Abrir al encender la tele</string>
     <string name="settings_language">Idioma</string>
+    <string name="settings_phone_volume">El móvil controla el volumen</string>
     <string name="language_auto">Automático</string>
     <string name="settings_footer">Faro %1$s · Hecho por Bruno González</string>
     <string name="settings_on">Sí</string>

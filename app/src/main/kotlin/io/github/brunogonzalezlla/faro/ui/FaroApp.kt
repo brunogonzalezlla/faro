@@ -103,6 +103,7 @@ private fun IdleHost(viewModel: MainViewModel, name: String, showOverlayHint: Bo
     val scope = rememberCoroutineScope()
     val layer = rememberGraphicsLayer()
     val bootStart by viewModel.pref(Prefs.BOOT_AUTO_START).collectAsState()
+    val phoneVolume by viewModel.pref(Prefs.SYNC_CLIENT_VOLUME).collectAsState()
     val advanced = AdvancedUiState(
         fitToScreen = viewModel.pref(Prefs.OVERSCANNED).collectAsState().value,
         audioDelayMs = viewModel.pref(Prefs.AUDIO_LATENCY_MS).collectAsState().value,
@@ -158,11 +159,12 @@ private fun IdleHost(viewModel: MainViewModel, name: String, showOverlayHint: Bo
         ) {
             SettingsPanel(
                 backdrop = backdrop,
-                state = SettingsUiState(name = name, bootStart = bootStart, showBootRow = true, language = language, version = version, advanced = advanced),
+                state = SettingsUiState(name = name, bootStart = bootStart, showBootRow = true, language = language, phoneVolume = phoneVolume, version = version, advanced = advanced),
                 onRename = { renaming = true },
                 onToggleBoot = { viewModel.set(Prefs.BOOT_AUTO_START, !bootStart) },
                 onCycleLanguage = { focusLanguage = true; viewModel.set(Prefs.LANGUAGE, nextLanguage(language)) },
                 focusLanguage = focusLanguage,
+                onTogglePhoneVolume = { viewModel.set(Prefs.SYNC_CLIENT_VOLUME, !phoneVolume) },
                 onAdvancedChange = { new ->
                     // write only what changed: several of these restart the receiver
                     if (new.fitToScreen != advanced.fitToScreen) viewModel.set(Prefs.OVERSCANNED, new.fitToScreen)

@@ -54,6 +54,7 @@ data class SettingsUiState(
     val bootStart: Boolean,
     val showBootRow: Boolean,
     val language: String,
+    val phoneVolume: Boolean,
     val version: String,
     val advanced: AdvancedUiState,
 )
@@ -69,7 +70,7 @@ data class AdvancedUiState(
 )
 
 /**
- * Settings: a glass panel on the right with three rows, an "Advanced" page and a version footer.
+ * Settings: a glass panel on the right with four rows, an "Advanced" page and a version footer.
  * Back leaves the advanced page first, then closes the panel.
  */
 @Composable
@@ -80,6 +81,7 @@ fun SettingsPanel(
     onToggleBoot: () -> Unit,
     onCycleLanguage: () -> Unit,
     focusLanguage: Boolean,
+    onTogglePhoneVolume: () -> Unit,
     onAdvancedChange: (AdvancedUiState) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -129,6 +131,11 @@ fun SettingsPanel(
                 languageLabel(state.language),
                 onCycleLanguage,
                 Modifier.focusRequester(languageRow),
+            )
+            SettingsRow(
+                stringResource(R.string.settings_phone_volume),
+                stringResource(if (state.phoneVolume) R.string.settings_on else R.string.settings_off),
+                onTogglePhoneVolume,
             )
             SettingsRow(stringResource(R.string.settings_advanced), null, { advancedOpen = true }, Modifier.focusRequester(advancedRow))
             Spacer(Modifier.weight(1f))

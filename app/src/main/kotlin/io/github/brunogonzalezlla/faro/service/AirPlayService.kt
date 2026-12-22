@@ -40,6 +40,7 @@ import io.github.brunogonzalezlla.faro.audio.DacpPlayer
 import io.github.brunogonzalezlla.faro.audio.DmapParser
 import io.github.brunogonzalezlla.faro.audio.TrackInfo
 import io.github.brunogonzalezlla.faro.audio.VolumeBroadcast
+import io.github.brunogonzalezlla.faro.audio.VolumeStepper
 import io.github.brunogonzalezlla.faro.bridge.LogListener
 import io.github.brunogonzalezlla.faro.bridge.NativeBridge
 import io.github.brunogonzalezlla.faro.bridge.RaopCallbackHandler
@@ -61,6 +62,9 @@ import io.github.brunogonzalezlla.faro.renderer.refreshTracks
 import io.github.brunogonzalezlla.faro.renderer.senderSelectionOf
 import java.net.NetworkInterface
 import java.security.SecureRandom
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -185,7 +189,17 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     private var mediaReceiver: BroadcastReceiver? = null
     private var volumeReceiver: BroadcastReceiver? = null
     @Volatile private var _syncClientVol = Prefs.SYNC_CLIENT_VOLUME.def
-    private var _pendingServerVolEchoes = 0
+    private val _volumeStepper by lazy {
+        VolumeStepper(
+            current = { audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) },
+            step = {
+                audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, it, 0)
+                Log.d(TAG, "receiver volume step $it -> ${audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)}")
+            },
+            // one thread that ends when idle, so the volume can still be put back while the service closes
+            executor = ThreadPoolExecutor(0, 1, 5, TimeUnit.SECONDS, LinkedBlockingQueue()),
+        )
+    }
     // senders park volume at -30 as route closes
     private var _serverPreZeroIdx = -1
     @Volatile private var _clientVol: Float? = null
@@ -295,7 +309,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
                 val idx = intent.getIntExtra(VolumeBroadcast.EXTRA_VALUE, -1)
                 val prev = intent.getIntExtra(VolumeBroadcast.EXTRA_PREV_VALUE, -1)
                 if (idx < 0 || prev < 0 || idx == prev) return
-                if (_pendingServerVolEchoes > 0) { _pendingServerVolEchoes--; return }
+                if (_volumeStepper.consumeOwnChange()) return
                 if (!_syncClientVol || _connectionCount.value == 0) return
                 val target = idx.toFloat() / _serverVolMax()
                 Log.d(TAG, "receiver volume $prev -> $idx, sync sender to $target")
@@ -758,13 +772,10 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         }
         _setClientGain(1f)
         if (frac == null) return
-        val cur = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+        val cur = _serverVol()
         val idx = _serverVolIdx(frac)
         _serverPreZeroIdx = if (idx == 0) (if (_serverPreZeroIdx < 0) cur else _serverPreZeroIdx) else -1
-        if (idx != cur) {
-            _pendingServerVolEchoes++
-            audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, idx, 0)
-        }
+        if (idx != cur) _volumeStepper.walkTo(idx)
     }
 
     private fun _setClientGain(gain: Float) {
@@ -775,7 +786,9 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
 
     private fun _serverVolMax() = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
     private fun _serverVolIdx(frac: Float) = (frac * _serverVolMax()).roundToInt()
-    private fun _serverVolFrac() = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / _serverVolMax()
+    // where it is heading counts as its volume already
+    private fun _serverVol() = _volumeStepper.goal ?: audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+    private fun _serverVolFrac() = _serverVol().toFloat() / _serverVolMax()
 
     private fun _driveClientVol(target: Float, hint: Int) {
         val active = _clientVolTarget >= 0f
@@ -816,6 +829,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
 
     override fun onConnectionInit() {
         val firstConnection = _connectionCount.value == 0
+        if (firstConnection) _volumeStepper.retry()
         _connectionCount.value++
         log("Sender connected (${_connectionCount.value})")
         if (firstConnection && shouldLaunchOnConnect()) launchMainActivity()
@@ -843,7 +857,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
             _mainHandler.post {
                 _clientVolDriveEnd()
                 if (_serverPreZeroIdx >= 0) {
-                    audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, _serverPreZeroIdx, 0)
+                    _volumeStepper.walkTo(_serverPreZeroIdx)
                     _serverPreZeroIdx = -1
                 }
                 _applyClientVol()
