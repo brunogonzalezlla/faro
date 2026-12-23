@@ -54,23 +54,23 @@ data class SettingsUiState(
     val bootStart: Boolean,
     val showBootRow: Boolean,
     val language: String,
-    val phoneVolume: Boolean,
     val version: String,
     val advanced: AdvancedUiState,
 )
 
-/** The five engine settings a person can reason about; the rest stay ADB-only (see README). */
+/** The six engine settings a person can reason about; the rest stay ADB-only (see README). */
 @Immutable
 data class AdvancedUiState(
     val fitToScreen: Boolean,
     val audioDelayMs: Int,
+    val phoneVolume: Boolean,
     val mirroringCodec: String,
     val openOnSend: Boolean,
     val allowTakeover: Boolean,
 )
 
 /**
- * Settings: a glass panel on the right with four rows, an "Advanced" page and a version footer.
+ * Settings: a glass panel on the right with three rows, an "Advanced" page and a version footer.
  * Back leaves the advanced page first, then closes the panel.
  */
 @Composable
@@ -81,7 +81,6 @@ fun SettingsPanel(
     onToggleBoot: () -> Unit,
     onCycleLanguage: () -> Unit,
     focusLanguage: Boolean,
-    onTogglePhoneVolume: () -> Unit,
     onAdvancedChange: (AdvancedUiState) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -132,11 +131,6 @@ fun SettingsPanel(
                 onCycleLanguage,
                 Modifier.focusRequester(languageRow),
             )
-            SettingsRow(
-                stringResource(R.string.settings_phone_volume),
-                stringResource(if (state.phoneVolume) R.string.settings_on else R.string.settings_off),
-                onTogglePhoneVolume,
-            )
             SettingsRow(stringResource(R.string.settings_advanced), null, { advancedOpen = true }, Modifier.focusRequester(advancedRow))
             Spacer(Modifier.weight(1f))
             Text(
@@ -179,6 +173,11 @@ private fun AdvancedPage(state: AdvancedUiState, onChange: (AdvancedUiState) -> 
             true
         },
         hint = stringResource(R.string.adv_audio_sync_hint), adjustable = true,
+    )
+    SettingsRow(
+        stringResource(R.string.adv_phone_volume), onOff(state.phoneVolume),
+        { onChange(state.copy(phoneVolume = !state.phoneVolume)) },
+        hint = stringResource(R.string.adv_phone_volume_hint),
     )
     SettingsRow(
         stringResource(R.string.adv_mirroring),

@@ -324,7 +324,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
                 val prev = intent.getIntExtra(VolumeBroadcast.EXTRA_PREV_VALUE, -1)
                 if (idx < 0 || prev < 0 || idx == prev) return
                 if (_volumeStepper.consumeOwnChange()) return
-                if (!_syncClientVol || _connectionCount.value == 0) return
+                if (!_phoneSetsTvVolume() || _connectionCount.value == 0) return
                 val target = idx.toFloat() / _serverVolMax()
                 Log.d(TAG, "receiver volume $prev -> $idx, sync sender to $target")
                 _serverPreZeroIdx = -1
@@ -768,7 +768,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         _mainHandler.post {
             val driving = _clientVolTarget >= 0f
             if (driving) _clientVolStep()
-            if (!driving || !_syncClientVol) _applyClientVol()
+            if (!driving || !_phoneSetsTvVolume()) _applyClientVol()
         }
     }
 
@@ -778,11 +778,15 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         return db
     }
 
-    private fun _clientVolExpected(): Float = if (_syncClientVol) _serverVolFrac() else _clientVol ?: 1f
+    // a TV with fixed volume (its volume set over HDMI-CEC) can't follow the iPhone: each step
+    // could reach the TV or soundbar as a key press. The iPhone sets the gain of what it sends instead
+    private fun _phoneSetsTvVolume() = _syncClientVol && !audioManager.isVolumeFixed
+
+    private fun _clientVolExpected(): Float = if (_phoneSetsTvVolume()) _serverVolFrac() else _clientVol ?: 1f
 
     private fun _applyClientVol() {
         val frac = _clientVol
-        if (!_syncClientVol) {
+        if (!_phoneSetsTvVolume()) {
             _setClientGain(_clientGain(frac ?: 1f))
             return
         }

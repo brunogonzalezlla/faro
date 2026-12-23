@@ -32,7 +32,6 @@
     <string name="settings_name">Name</string>
     <string name="settings_boot">Open when the TV turns on</string>
     <string name="settings_language">Language</string>
-    <string name="settings_phone_volume">Phone controls TV volume</string>
     <string name="language_auto">Automatic</string>
     <string name="settings_footer">Faro %1$s · Made by Bruno González</string>
     <string name="settings_on">On</string>
@@ -48,6 +47,8 @@
     <string name="adv_mirroring_compatible">Compatible</string>
     <string name="adv_open_on_send">Open when you send something</string>
     <string name="adv_open_on_send_hint">Even while you\'re using another app</string>
+    <string name="adv_phone_volume">Volume from the iPhone</string>
+    <string name="adv_phone_volume_hint">The iPhone\'s buttons change the TV\'s volume</string>
     <string name="adv_takeover">Let another device take over</string>
     <string name="adv_takeover_hint">Another iPhone can replace what\'s playing</string>
     <string name="player_from_iphone">From iPhone</string>

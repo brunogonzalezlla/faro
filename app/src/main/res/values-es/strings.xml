@@ -18,7 +18,6 @@
     <string name="settings_name">Nombre</string>
     <string name="settings_boot">Abrir al encender la tele</string>
     <string name="settings_language">Idioma</string>
-    <string name="settings_phone_volume">El móvil controla el volumen</string>
     <string name="language_auto">Automático</string>
     <string name="settings_footer">Faro %1$s · Hecho por Bruno González</string>
     <string name="settings_on">Sí</string>
@@ -34,6 +33,8 @@
     <string name="adv_mirroring_compatible">Compatible</string>
     <string name="adv_open_on_send">Abrir al enviar algo</string>
     <string name="adv_open_on_send_hint">Aunque estés usando otra app</string>
+    <string name="adv_phone_volume">Volumen desde el iPhone</string>
+    <string name="adv_phone_volume_hint">Los botones del iPhone cambian el volumen de la tele</string>
     <string name="adv_takeover">Cambiar de dispositivo</string>
     <string name="adv_takeover_hint">Otro iPhone puede sustituir lo que se está reproduciendo</string>
     <string name="player_from_iphone">Desde iPhone</string>

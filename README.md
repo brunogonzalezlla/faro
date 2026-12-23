@@ -21,7 +21,7 @@ with a few advanced options for when a TV needs them. *Faro* is Spanish for ligh
 </p>
 <p align="center">
   <img src="docs/images/settings.png" alt="Settings: name, open when the TV turns on, language, advanced" width="49%">
-  <img src="docs/images/advanced.png" alt="Advanced settings: fit to screen, audio sync, mirroring quality, open when you send something, let another device take over" width="49%">
+  <img src="docs/images/advanced.png" alt="Advanced settings: fit to screen, audio sync, volume from the iPhone, mirroring quality, open when you send something, let another device take over" width="49%">
 </p>
 <p align="center">
   <img src="docs/images/player.png" alt="Video player, paused: progress bar with the buffered range and the sending app" width="49%">
@@ -38,14 +38,14 @@ with a few advanced options for when a TV needs them. *Faro* is Spanish for ligh
 - **Subtitles and audio tracks**: pick them from the player with the remote.
 - **Music**: cover art, title, artist and progress, with play, pause and skip from the remote.
 - **Made for the remote**: OK plays and pauses, left and right skip 10 seconds, Back exits.
-- **Volume from the phone**: the iPhone's buttons change the TV's volume, or only what you send;
-  you choose in Settings. On a separate TV box, the TV's own volume stays the upper limit.
+- **Volume from the iPhone**: its buttons change the TV's volume, or only what you send; you
+  choose in Settings → Advanced. On a separate TV box, the TV's own volume stays the upper limit.
 - **Opens on its own** when you send something, even while you are using another app.
 - **Optional start when the TV turns on**, so it is always ready.
 - **English and Spanish**, following the TV or chosen in Settings.
 - **Advanced settings** for the odd TV: fit mirroring to a TV that crops the edges, shift the
-  sound to match a soundbar, fall back to H.264, and choose whether Faro opens by itself or
-  lets another device take over.
+  sound to match a soundbar, keep the iPhone off the TV's volume, fall back to H.264, and choose
+  whether Faro opens by itself or lets another device take over.
 
 ## What you can send
 
