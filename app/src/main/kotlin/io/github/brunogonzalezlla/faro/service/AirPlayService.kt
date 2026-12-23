@@ -136,6 +136,9 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     // container/manifest metadata
     private val _videoTitle = MutableStateFlow("")
     val videoTitle = _videoTitle.asStateFlow()
+    // main thread
+    private var _streamTitle = ""
+    private var _trackBeforeVideo = ""
 
     // audio/subtitle renditions of the current video and which ones play (see renderer/Tracks.kt)
     private val _videoTracks = MutableStateFlow(TrackState.empty())
@@ -353,7 +356,10 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         airPlayVideoPlayer.onVideoSize = { width, height, aspect ->
             _videoPlaybackAspect.value = aspect
         }
-        airPlayVideoPlayer.onTitle = { _videoTitle.value = it ?: "" }
+        airPlayVideoPlayer.onTitle = {
+            _streamTitle = it ?: ""
+            _updateVideoTitle()
+        }
         airPlayVideoPlayer.onTracks = { options -> _setTracks(refreshTracks(_videoTracks.value, options)) }
         airPlayVideoPlayer.onSubtitle = { _videoSubtitle.value = it }
         airPlayVideoPlayer.onEnded = { _endVideoPlayback("AirPlay Video stopped (player)") }
@@ -732,6 +738,10 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         _mainHandler.post { _onVideoPlay(location, startPositionSeconds) }
     }
 
+    private fun _updateVideoTitle() {
+        _videoTitle.value = videoTitle(_streamTitle, _trackInfo.value.title, _trackBeforeVideo)
+    }
+
     private fun _onVideoPlay(location: String, startPositionSeconds: Float) {
         _mainHandler.removeCallbacks(_senderSleepCheck)
         if (_senderSleep.onPlay(location) == PlayDecision.REATTACH && _videoPlaybackActive.value) {
@@ -746,7 +756,10 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         _videoPollSuppressed = false
         _videoPlaybackInfo.value = VideoPlaybackInfo(positionMs = (startPositionSeconds * 1000).toLong())
         _videoPlaybackAspect.value = 16f / 9f
-        _videoTitle.value = ""
+        // from one video straight to the next, the music is still the one from before the first
+        if (!_videoPlaybackActive.value) _trackBeforeVideo = _trackInfo.value.title
+        _streamTitle = ""
+        _updateVideoTitle()
         _videoTracks.value = TrackState.empty()
         _videoSubtitle.value = ""
         _videoPlaybackActive.value = true
@@ -955,6 +968,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         // another track picked while paused: its position comes with the sound
         if (!_playing.value && info.title != previous.title) _positionKnown.value = false
         _trackInfo.value = info
+        _mainHandler.post { _updateVideoTitle() }
         // another app's sound (a video in X, say) can take over the audio session: the sender pauses the
         // track without a teardown and then reports it playing, while the sound is the other app's. The
         // timer waits for the track's next progress report, which comes when the track plays again
