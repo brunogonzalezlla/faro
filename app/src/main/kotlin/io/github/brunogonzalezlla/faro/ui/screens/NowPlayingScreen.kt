@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
@@ -59,6 +60,7 @@ fun NowPlayingScreen(viewModel: MainViewModel) {
     val positionMs by viewModel.musicPositionMs.collectAsState()
     val durationMs by viewModel.musicDurationMs.collectAsState()
     val playing by viewModel.musicPlaying.collectAsState()
+    val remote by viewModel.musicRemote.collectAsState()
     val art = track.coverArt
     val artImage = remember(art) { art?.asImageBitmap() }
     val blurredArt = remember(art) { art?.let { softwareBlur(it, downscale = 8, radius = 10).asImageBitmap() } }
@@ -93,8 +95,11 @@ fun NowPlayingScreen(viewModel: MainViewModel) {
                     MusicKeyAction.PREVIOUS -> viewModel.previousTrack()
                     MusicKeyAction.PASS -> return@onPreviewKeyEvent false
                 }
-                flashed = action
-                presses++
+                // without the remote the keys do nothing: no button lights up
+                if (remote) {
+                    flashed = action
+                    presses++
+                }
                 true
             }
             .focusable(),
@@ -133,10 +138,11 @@ fun NowPlayingScreen(viewModel: MainViewModel) {
                     overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.width(560.dp),
                 )
             }
-            if (durationMs > 0) {
+            // kept in place, unseen, until the length is known: the buttons below don't jump when it comes
+            run {
                 Spacer(Modifier.height(24.dp))
-                Column(Modifier.width(420.dp)) {
-                    ProgressLine(fraction = positionMs.toFloat() / durationMs)
+                Column(Modifier.width(420.dp).alpha(if (durationMs > 0) 1f else 0f)) {
+                    ProgressLine(fraction = if (durationMs > 0) positionMs.toFloat() / durationMs else 0f)
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(formatPlaybackTime(positionMs), style = FaroType.caption, color = Color.White.copy(alpha = 0.6f))
@@ -145,7 +151,7 @@ fun NowPlayingScreen(viewModel: MainViewModel) {
                 }
             }
             Spacer(Modifier.height(8.dp))
-            MusicControls(playing = playing, flashed = flashed)
+            MusicControls(playing = playing, flashed = flashed, enabled = remote)
         }
     }
 }

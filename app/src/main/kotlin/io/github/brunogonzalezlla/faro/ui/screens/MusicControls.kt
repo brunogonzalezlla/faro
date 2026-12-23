@@ -28,24 +28,25 @@ const val MUSIC_FLASH_MS = 300L
 
 /**
  * What the remote does on the music screen, always on show: left, OK and right act at once (they are
- * not focusable buttons), and the one just pressed lights up for a moment.
+ * not focusable buttons), and the one just pressed lights up for a moment. Dimmed while the sender's
+ * remote control isn't found, when the keys can do nothing.
  */
 @Composable
-fun MusicControls(playing: Boolean, flashed: MusicKeyAction?, modifier: Modifier = Modifier) {
+fun MusicControls(playing: Boolean, flashed: MusicKeyAction?, enabled: Boolean, modifier: Modifier = Modifier) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(48.dp), verticalAlignment = Alignment.CenterVertically) {
-        ControlIcon(Icons.Rounded.SkipPrevious, stringResource(R.string.cd_previous), 40.dp, flashed == MusicKeyAction.PREVIOUS)
+        ControlIcon(Icons.Rounded.SkipPrevious, stringResource(R.string.cd_previous), 40.dp, flashed == MusicKeyAction.PREVIOUS, enabled)
         ControlIcon(
             if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
             stringResource(if (playing) R.string.cd_pause else R.string.cd_play),
-            56.dp, flashed == MusicKeyAction.TOGGLE,
+            56.dp, flashed == MusicKeyAction.TOGGLE, enabled,
         )
-        ControlIcon(Icons.Rounded.SkipNext, stringResource(R.string.cd_next), 40.dp, flashed == MusicKeyAction.NEXT)
+        ControlIcon(Icons.Rounded.SkipNext, stringResource(R.string.cd_next), 40.dp, flashed == MusicKeyAction.NEXT, enabled)
     }
 }
 
 @Composable
-private fun ControlIcon(icon: ImageVector, description: String, size: Dp, lit: Boolean) {
-    val alpha by animateFloatAsState(if (lit) 1f else 0.6f, tween(120), label = "alpha")
+private fun ControlIcon(icon: ImageVector, description: String, size: Dp, lit: Boolean, enabled: Boolean) {
+    val alpha by animateFloatAsState(if (lit) 1f else if (enabled) 0.6f else 0.25f, tween(120), label = "alpha")
     val scale by animateFloatAsState(if (lit) 1.2f else 1f, tween(120), label = "scale")
     Icon(icon, description, Modifier.size(size).scale(scale), tint = Color.White.copy(alpha = alpha))
 }

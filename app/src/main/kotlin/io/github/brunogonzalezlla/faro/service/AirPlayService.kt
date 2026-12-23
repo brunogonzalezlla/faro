@@ -206,6 +206,10 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     // Back on the music screen: home until sound comes again or the sender leaves
     private val _musicDismissed = MutableStateFlow(false)
     val musicDismissed = _musicDismissed.asStateFlow()
+    @Volatile private var _musicDismissedAt = NOT_DISMISSED
+
+    /** Can the TV act on the sender's music (pause, skip)? Only once its remote control is found. */
+    val remoteReady: Boolean get() = dacpController?.ready == true
     // main thread only
     private var _serverPort = 0
     private var _videoOffered = true
@@ -985,7 +989,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     override fun onAudioPlaying(playing: Boolean) {
         if (playing) {
             _soundComing.value = true
-            _musicDismissed.value = false
+            if (soundEndsDismissal(SystemClock.elapsedRealtime(), _musicDismissedAt)) _musicDismissed.value = false
         }
         if (_audioOnly.value) _setPlaying(playing)
     }
@@ -1063,14 +1067,18 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
 
     /** Back on the music screen: pauses the music on the sender and leaves for the home screen. */
     fun dismissMusic() {
-        if (_playing.value) {
+        // without the remote the music can't be paused: it carries on, and the TV must not say it stopped
+        if (_playing.value && remoteReady) {
             _setPlaying(false)
             dacpController?.pause()
         }
+        _musicDismissedAt = SystemClock.elapsedRealtime()
         _musicDismissed.value = true
     }
 
     fun togglePlayPause() {
+        // without the remote nothing would change on the sender: showing it paused would be wrong
+        if (!remoteReady) return
         val nowPlaying = !_playing.value
         _setPlaying(nowPlaying)
         dacpController?.let { if (nowPlaying) it.play() else it.pause() }

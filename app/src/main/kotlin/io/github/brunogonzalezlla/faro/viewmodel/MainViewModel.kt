@@ -64,6 +64,9 @@ class MainViewModel @Inject constructor(app: Application) : AndroidViewModel(app
     val musicDismissed: StateFlow<Boolean> = _musicDismissed.asStateFlow()
     private val _musicPlaying = MutableStateFlow(false)
     val musicPlaying: StateFlow<Boolean> = _musicPlaying.asStateFlow()
+    // the sender's remote control is found: the TV can pause and skip
+    private val _musicRemote = MutableStateFlow(false)
+    val musicRemote: StateFlow<Boolean> = _musicRemote.asStateFlow()
 
     private val _videoPlaybackActive = MutableStateFlow(false)
     val videoPlaybackActive: StateFlow<Boolean> = _videoPlaybackActive.asStateFlow()
@@ -220,6 +223,7 @@ class MainViewModel @Inject constructor(app: Application) : AndroidViewModel(app
             _audioOnly.value = it.audioOnly.value
             _musicDismissed.value = it.musicDismissed.value
             _musicPlaying.value = it.playing.value
+            _musicRemote.value = it.remoteReady
             val videoActive = it.videoPlaybackActive.value
             val playSeq = it.videoPlaySeq.value
             if (playSeq != _lastVideoPlaySeq) {
