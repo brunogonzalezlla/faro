@@ -25,7 +25,7 @@ with a few advanced options for when a TV needs them. *Faro* is Spanish for ligh
 </p>
 <p align="center">
   <img src="docs/images/player.png" alt="Video player, paused: progress bar with the buffered range and the sending app" width="49%">
-  <img src="docs/images/music.png" alt="Music: cover art, title, artist and progress" width="49%">
+  <img src="docs/images/music.png" alt="Music: cover art, title, artist, progress and the remote's controls" width="49%">
 </p>
 
 ## Features
