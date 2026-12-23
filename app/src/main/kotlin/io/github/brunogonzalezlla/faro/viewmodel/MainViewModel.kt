@@ -242,8 +242,7 @@ class MainViewModel @Inject constructor(app: Application) : AndroidViewModel(app
                 _videoBuffering.value = info.buffering
                 _videoBufferedMs.value = info.bufferedMs
                 _videoPlaybackAspect.value = it.videoPlaybackAspect.value
-                // stream metadata first, dmap second; senders rarely provide either for video
-                _videoTitle.value = it.videoTitle.value.ifEmpty { it.trackInfo.value.title }
+                _videoTitle.value = it.videoTitle.value
                 _videoSenderLabel.value = senderAppLabel(it.videoSenderApp.value)
                 _videoTracks.value = it.videoTracks.value
                 _videoSubtitle.value = it.videoSubtitle.value
