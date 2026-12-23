@@ -997,6 +997,9 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     }
 
     private fun _setPlaying(playing: Boolean) {
+        // freeze the position while still playing: once stopped, currentPositionMs() gives the last
+        // report, which for a sender that reports rarely (Spotify) can be minutes back
+        if (!playing) _positionMs.value = currentPositionMs()
         _playing.value = playing
         _refreshDacpPlayer()
         if (playing) {
@@ -1004,8 +1007,6 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
             _progressBaseMs = _positionMs.value
             _progressBaseTime = SystemClock.elapsedRealtime()
         } else {
-            // freeze position
-            _positionMs.value = currentPositionMs()
             _progressBaseTime = 0
             _progressFloorMs = 0
         }
