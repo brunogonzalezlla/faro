@@ -43,6 +43,7 @@ import io.github.brunogonzalezlla.faro.audio.MusicProgress
 import io.github.brunogonzalezlla.faro.audio.TrackInfo
 import io.github.brunogonzalezlla.faro.audio.VolumeBroadcast
 import io.github.brunogonzalezlla.faro.audio.musicProgress
+import io.github.brunogonzalezlla.faro.audio.progressFloor
 import io.github.brunogonzalezlla.faro.audio.sameTrackLength
 import io.github.brunogonzalezlla.faro.bridge.LogListener
 import io.github.brunogonzalezlla.faro.bridge.NativeBridge
@@ -178,11 +179,13 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
 
     @Volatile private var _progressBaseMs = 0L
     @Volatile private var _progressBaseTime = 0L
+    // a sender's correction must not take the running timer back: it holds at this until caught up
+    @Volatile private var _progressFloorMs = 0L
 
     fun currentPositionMs(): Long {
         if (_progressBaseTime == 0L || !_playing.value) return _positionMs.value
         val elapsed = SystemClock.elapsedRealtime() - _progressBaseTime
-        return (_progressBaseMs + elapsed).coerceIn(0, _durationMs.value)
+        return maxOf(_progressBaseMs + elapsed, _progressFloorMs).coerceIn(0, _durationMs.value)
     }
 
     var dacpController: DacpController? = null
@@ -925,6 +928,8 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
             _durationMs.value = progress.durationMs
             return
         }
+        val running = _progressBaseTime != 0L && _playing.value && playing
+        _progressFloorMs = progressFloor(if (running) currentPositionMs() else null, progress, _lastProgress)
         _lastProgress = progress
         _positionKnown.value = true
         _positionMs.value = progress.positionMs.coerceAtLeast(0)
@@ -1002,6 +1007,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
             // freeze position
             _positionMs.value = currentPositionMs()
             _progressBaseTime = 0
+            _progressFloorMs = 0
         }
         _updatePlaybackState()
     }

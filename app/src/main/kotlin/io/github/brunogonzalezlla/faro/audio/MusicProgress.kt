@@ -8,6 +8,7 @@ data class MusicProgress(val positionMs: Long, val durationMs: Long, val start: 
 private const val RTP_RATE = 44100L
 private const val RTP_WRAP = 1L shl 32
 private const val EARLY_ANNOUNCE_MS = 1000L
+private const val SETTLE_BACK_MS = 3000L
 
 /**
  * Converts the sender's progress (32-bit rtp times) to a position. Null for the degenerate
@@ -26,6 +27,22 @@ fun musicProgress(start: Long, curr: Long, end: Long, previous: MusicProgress?):
         abs(rtpMs(start, previous.start)) >= 2 * EARLY_ANNOUNCE_MS
     val early = newTrack && positionMs < EARLY_ANNOUNCE_MS
     return MusicProgress(if (early) positionMs - EARLY_ANNOUNCE_MS else positionMs, durationMs, start)
+}
+
+/**
+ * The least the timer may show after [report] of the track [previous] was about, when it was
+ * showing [shownMs] (null: not running).
+ *
+ * While a sender loads (Spotify, after a skip or a seek), the position it reports stands still
+ * for about two seconds, and then it corrects it: going back would show 0:01 and fall back to 0:00,
+ * or 2:57 and 2:56. So a small step back within a track holds the timer instead, until the track
+ * catches up. Only the length tells tracks apart: a correction moves the start as much as a seek.
+ * Another track, or a bigger step back (a seek), goes back as reported.
+ */
+fun progressFloor(shownMs: Long?, report: MusicProgress, previous: MusicProgress?): Long {
+    if (shownMs == null || previous == null || !sameTrackLength(previous.durationMs, report.durationMs)) return 0
+    val back = shownMs - report.positionMs
+    return if (back in 1 until SETTLE_BACK_MS) shownMs else 0
 }
 
 /**
