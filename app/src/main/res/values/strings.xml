@@ -47,6 +47,8 @@
     <string name="adv_mirroring_compatible">Compatible</string>
     <string name="adv_open_on_send">Open when you send something</string>
     <string name="adv_open_on_send_hint">Even while you\'re using another app</string>
+    <string name="adv_phone_volume">Volume from the iPhone</string>
+    <string name="adv_phone_volume_hint">The iPhone\'s buttons change the TV\'s volume</string>
     <string name="adv_takeover">Let another device take over</string>
     <string name="adv_takeover_hint">Another iPhone can replace what\'s playing</string>
     <string name="player_from_iphone">From iPhone</string>

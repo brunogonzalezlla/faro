@@ -58,11 +58,12 @@ data class SettingsUiState(
     val advanced: AdvancedUiState,
 )
 
-/** The five engine settings a person can reason about; the rest stay ADB-only (see README). */
+/** The six engine settings a person can reason about; the rest stay ADB-only (see README). */
 @Immutable
 data class AdvancedUiState(
     val fitToScreen: Boolean,
     val audioDelayMs: Int,
+    val phoneVolume: Boolean,
     val mirroringCodec: String,
     val openOnSend: Boolean,
     val allowTakeover: Boolean,
@@ -172,6 +173,11 @@ private fun AdvancedPage(state: AdvancedUiState, onChange: (AdvancedUiState) -> 
             true
         },
         hint = stringResource(R.string.adv_audio_sync_hint), adjustable = true,
+    )
+    SettingsRow(
+        stringResource(R.string.adv_phone_volume), onOff(state.phoneVolume),
+        { onChange(state.copy(phoneVolume = !state.phoneVolume)) },
+        hint = stringResource(R.string.adv_phone_volume_hint),
     )
     SettingsRow(
         stringResource(R.string.adv_mirroring),
