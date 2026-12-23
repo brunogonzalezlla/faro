@@ -36,11 +36,13 @@ with a few advanced options for when a TV needs them. *Faro* is Spanish for ligh
 - **Keeps playing when you lock your iPhone.** Faro notices the phone has gone to sleep and
   carries on; send the same video again later and the iPhone takes control from where the TV is.
 - **Subtitles and audio tracks**: pick them from the player with the remote.
-- **Music**: cover art, title, artist and progress, with play, pause and skip from the remote.
+- **Music**: cover art, title, artist and progress, with play, pause and skip from the remote and
+  the buttons on screen showing what it does. Back pauses the music and goes home.
 - **Music isn't interrupted by videos**: while it plays, the videos your iPhone's apps play
   (adverts that start on their own in a feed, say) stay on the phone instead of taking over the
   TV. Pause the music to send a video; you can turn this off in Settings → Advanced.
-- **Made for the remote**: OK plays and pauses, left and right skip 10 seconds, Back exits.
+- **Made for the remote**: OK plays and pauses, left and right skip 10 seconds (a track, with
+  music), Back exits (with music, it pauses and goes home).
 - **Volume from the iPhone**: its buttons change the TV's volume, or only what you send; you
   choose in Settings → Advanced. On a separate TV box, the TV's own volume stays the upper limit.
 - **Opens on its own** when you send something, even while you are using another app.

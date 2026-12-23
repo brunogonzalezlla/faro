@@ -1,5 +1,6 @@
 package io.github.brunogonzalezlla.faro.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -21,7 +22,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +49,7 @@ import io.github.brunogonzalezlla.faro.ui.components.softwareBlur
 import io.github.brunogonzalezlla.faro.ui.requestFocusUntilLanded
 import io.github.brunogonzalezlla.faro.ui.theme.FaroType
 import io.github.brunogonzalezlla.faro.viewmodel.MainViewModel
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Arrangement
 
 /** Audio from the iPhone: artwork, title, artist and a thin progress line over the blurred artwork. */
@@ -53,6 +58,7 @@ fun NowPlayingScreen(viewModel: MainViewModel) {
     val track by viewModel.trackInfo.collectAsState()
     val positionMs by viewModel.musicPositionMs.collectAsState()
     val durationMs by viewModel.musicDurationMs.collectAsState()
+    val playing by viewModel.musicPlaying.collectAsState()
     val art = track.coverArt
     val artImage = remember(art) { art?.asImageBitmap() }
     val blurredArt = remember(art) { art?.let { softwareBlur(it, downscale = 8, radius = 10).asImageBitmap() } }
@@ -62,6 +68,17 @@ fun NowPlayingScreen(viewModel: MainViewModel) {
     val windowFocused = LocalWindowInfo.current.isWindowFocused
     LaunchedEffect(windowFocused) { if (windowFocused) focus.requestFocusUntilLanded() }
 
+    // the button of the last key lights up for a moment; the count restarts it on every press
+    var flashed by remember { mutableStateOf<MusicKeyAction?>(null) }
+    var presses by remember { mutableIntStateOf(0) }
+    LaunchedEffect(presses) {
+        if (presses == 0) return@LaunchedEffect
+        delay(MUSIC_FLASH_MS)
+        flashed = null
+    }
+    // Back pauses the music on the iPhone and goes home
+    BackHandler { viewModel.dismissMusic() }
+
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
@@ -69,12 +86,16 @@ fun NowPlayingScreen(viewModel: MainViewModel) {
             .focusRequester(focus)
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                when (musicKeyAction(event.nativeKeyEvent.keyCode)) {
-                    MusicKeyAction.TOGGLE -> { viewModel.toggleMusicPlayPause(); true }
-                    MusicKeyAction.NEXT -> { viewModel.nextTrack(); true }
-                    MusicKeyAction.PREVIOUS -> { viewModel.previousTrack(); true }
-                    MusicKeyAction.PASS -> false
+                val action = musicKeyAction(event.nativeKeyEvent.keyCode)
+                when (action) {
+                    MusicKeyAction.TOGGLE -> viewModel.toggleMusicPlayPause()
+                    MusicKeyAction.NEXT -> viewModel.nextTrack()
+                    MusicKeyAction.PREVIOUS -> viewModel.previousTrack()
+                    MusicKeyAction.PASS -> return@onPreviewKeyEvent false
                 }
+                flashed = action
+                presses++
+                true
             }
             .focusable(),
         contentAlignment = Alignment.Center,
@@ -123,6 +144,8 @@ fun NowPlayingScreen(viewModel: MainViewModel) {
                     }
                 }
             }
+            Spacer(Modifier.height(8.dp))
+            MusicControls(playing = playing, flashed = flashed)
         }
     }
 }

@@ -12,6 +12,10 @@
 
     <!-- Content descriptions -->
     <string name="cd_cover_art">Cover art</string>
+    <string name="cd_previous">Previous</string>
+    <string name="cd_play">Play</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_next">Next</string>
 
     <!-- Faro -->
     <string name="first_run_title">What\'s this TV called?</string>

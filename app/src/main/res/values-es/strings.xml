@@ -47,6 +47,10 @@
     <string name="notification_text">Esperando a tu iPhone</string>
     <string name="unknown_track">Desconocido</string>
     <string name="cd_cover_art">Carátula</string>
+    <string name="cd_previous">Anterior</string>
+    <string name="cd_play">Reproducir</string>
+    <string name="cd_pause">Pausa</string>
+    <string name="cd_next">Siguiente</string>
     <string name="player_subtitles">Subtítulos</string>
     <string name="player_audio">Audio</string>
     <string name="player_subtitles_off">Desactivados</string>
