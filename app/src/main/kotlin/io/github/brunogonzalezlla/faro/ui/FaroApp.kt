@@ -57,6 +57,7 @@ fun FaroApp(
     val videoPending by viewModel.videoSessionPending.collectAsState()
     val mirroring by viewModel.mirroringActive.collectAsState()
     val audioOnly by viewModel.audioOnly.collectAsState()
+    val musicDismissed by viewModel.musicDismissed.collectAsState()
     var overlayStepDone by rememberSaveable { mutableStateOf(false) }
 
     val screen = resolveScreen(
@@ -66,6 +67,7 @@ fun FaroApp(
         videoActive = videoActive || videoPending,
         mirroring = mirroring,
         audioOnly = audioOnly,
+        musicDismissed = musicDismissed,
     )
 
     // the screens around the name and the waiting state sit on the night sky; playback stays black

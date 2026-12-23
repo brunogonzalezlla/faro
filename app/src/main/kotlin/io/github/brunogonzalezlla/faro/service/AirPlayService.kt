@@ -203,6 +203,9 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     private val _mainHandler = Handler(Looper.getMainLooper())
     // from the first sound of an audio session to its teardown
     private val _soundComing = MutableStateFlow(false)
+    // Back on the music screen: home until sound comes again or the sender leaves
+    private val _musicDismissed = MutableStateFlow(false)
+    val musicDismissed = _musicDismissed.asStateFlow()
     // main thread only
     private var _serverPort = 0
     private var _videoOffered = true
@@ -606,6 +609,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         mediaSession?.isActive = false
         _audioOnly.value = false
         _soundComing.value = false
+        _musicDismissed.value = false
         _videoPlaybackActive.value = false
         _mirroringActive.value = false
         _videoPlaybackInfo.value = VideoPlaybackInfo()
@@ -908,6 +912,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
             audioRenderer.stop()
             _audioOnly.value = false
             _soundComing.value = false
+            _musicDismissed.value = false
             _lastVideoPollAt = 0
             _videoPollSuppressed = false
             _coverArtBytes = null
@@ -978,7 +983,10 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     }
 
     override fun onAudioPlaying(playing: Boolean) {
-        if (playing) _soundComing.value = true
+        if (playing) {
+            _soundComing.value = true
+            _musicDismissed.value = false
+        }
         if (_audioOnly.value) _setPlaying(playing)
     }
 
@@ -1051,6 +1059,15 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         info.coverArt?.let { builder.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, it) }
         mediaSession?.setMetadata(builder.build())
         _updateMediaNotification()
+    }
+
+    /** Back on the music screen: pauses the music on the sender and leaves for the home screen. */
+    fun dismissMusic() {
+        if (_playing.value) {
+            _setPlaying(false)
+            dacpController?.pause()
+        }
+        _musicDismissed.value = true
     }
 
     fun togglePlayPause() {

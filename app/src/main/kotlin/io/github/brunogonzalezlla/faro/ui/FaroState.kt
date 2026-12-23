@@ -14,10 +14,12 @@ fun resolveScreen(
     videoActive: Boolean,
     mirroring: Boolean,
     audioOnly: Boolean,
+    // Back on the music screen: home until something plays again
+    musicDismissed: Boolean,
 ): FaroScreen = when {
     videoActive -> FaroScreen.VIDEO
     mirroring -> FaroScreen.MIRROR
-    audioOnly -> FaroScreen.MUSIC
+    audioOnly && !musicDismissed -> FaroScreen.MUSIC
     !nameChosen -> FaroScreen.FIRST_RUN_NAME
     !overlayGranted && !overlayStepDone -> FaroScreen.FIRST_RUN_OVERLAY
     else -> FaroScreen.IDLE

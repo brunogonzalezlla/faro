@@ -60,6 +60,10 @@ class MainViewModel @Inject constructor(app: Application) : AndroidViewModel(app
     // audio mode
     private val _audioOnly = MutableStateFlow(false)
     val audioOnly: StateFlow<Boolean> = _audioOnly.asStateFlow()
+    private val _musicDismissed = MutableStateFlow(false)
+    val musicDismissed: StateFlow<Boolean> = _musicDismissed.asStateFlow()
+    private val _musicPlaying = MutableStateFlow(false)
+    val musicPlaying: StateFlow<Boolean> = _musicPlaying.asStateFlow()
 
     private val _videoPlaybackActive = MutableStateFlow(false)
     val videoPlaybackActive: StateFlow<Boolean> = _videoPlaybackActive.asStateFlow()
@@ -165,6 +169,11 @@ class MainViewModel @Inject constructor(app: Application) : AndroidViewModel(app
         service?.togglePlayPause()
     }
 
+    /** Back on the music screen: pauses the music on the iPhone and shows the home screen. */
+    fun dismissMusic() {
+        service?.dismissMusic()
+    }
+
     fun nextTrack() {
         service?.dacpController?.nextItem()
     }
@@ -209,6 +218,8 @@ class MainViewModel @Inject constructor(app: Application) : AndroidViewModel(app
             _connectionCount.value = it.connectionCount.value
             _videoAspect.value = it.videoAspect.value
             _audioOnly.value = it.audioOnly.value
+            _musicDismissed.value = it.musicDismissed.value
+            _musicPlaying.value = it.playing.value
             val videoActive = it.videoPlaybackActive.value
             val playSeq = it.videoPlaySeq.value
             if (playSeq != _lastVideoPlaySeq) {
