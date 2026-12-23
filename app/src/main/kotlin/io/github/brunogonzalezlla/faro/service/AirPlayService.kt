@@ -907,6 +907,10 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         // another track picked while paused: its position comes with the sound
         if (!_playing.value && info.title != previous.title) _positionKnown.value = false
         _trackInfo.value = info
+        // another app's sound (a video in X, say) can take over the audio session: the sender pauses the
+        // track without a teardown and then reports it playing, while the sound is the other app's. The
+        // timer waits for the track's next progress report, which comes when the track plays again
+        if (TrackInfo.pausedIn(map) == true && _playing.value) _setPlaying(false)
         if (!info.mayShareCoverWith(previous)) _dropCoverUnlessReplaced(previous.coverArt)
         if (info.durationMs > 0) _durationMs.value = info.durationMs
         _updateMediaMetadata()

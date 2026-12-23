@@ -33,6 +33,13 @@ data class TrackInfo(
             )
         }
 
+        /** The play status the sender reports with a track's names, or null if it reports none. */
+        fun pausedIn(map: Map<String, Any>): Boolean? = when (_flatten(map)["caps"] as? Long) {
+            1L -> false
+            2L -> true
+            else -> null
+        }
+
         @Suppress("UNCHECKED_CAST")
         private fun _flatten(map: Map<String, Any>): Map<String, Any> {
             val result = mutableMapOf<String, Any>()

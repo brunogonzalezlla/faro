@@ -9,6 +9,7 @@ object DmapParser {
     // tags whose payload is an integer (1/2/4/8 bytes)
     private val INT_TAGS = setOf(
         "astm", // duration ms
+        "caps", // play status: 1 playing, 2 paused
         "astn", // track number
         "asdk", // data kind
         "asts", // ???
