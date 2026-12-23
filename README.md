@@ -80,7 +80,7 @@ the TV's own one refuses a stream.
 
    ```sh
    adb connect <tv-ip>:5555
-   adb install faro-1.0.0.apk
+   adb install faro-1.1.0.apk
    ```
 
    Or copy the APK to a USB stick and open it with a file manager on the TV.
