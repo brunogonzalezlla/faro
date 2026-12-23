@@ -13,5 +13,8 @@ fun formatPlaybackTime(ms: Long): String {
 fun formatRemaining(positionMs: Long, durationMs: Long): String =
     "-" + formatPlaybackTime(durationMs - positionMs)
 
-/** The iPhone's music player rounds its times; doing the same shows equal times on both. */
-fun Long.toNearestSecond(): Long = (coerceAtLeast(0) + 500) / 1000 * 1000
+/**
+ * Whole seconds, as music players count them (Spotify cuts the fraction off): "-" + time left
+ * from these adds up with the time played to the track's length.
+ */
+fun Long.wholeSeconds(): Long = coerceAtLeast(0) / 1000 * 1000
