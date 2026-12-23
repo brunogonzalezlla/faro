@@ -54,7 +54,8 @@ class DacpController(ctx: Context) {
 
     private fun _resolve() {
         if (dacpId.isEmpty()) return
-        val serviceName = "iTunes_Ctrl_$dacpId"
+        // iPhones send the 64-bit id without its leading zeros, but advertise it with all 16 digits
+        val serviceName = "iTunes_Ctrl_${dacpId.padStart(16, '0')}"
         val info = NsdServiceInfo().apply {
             serviceType = "_dacp._tcp"
             this.serviceName = serviceName

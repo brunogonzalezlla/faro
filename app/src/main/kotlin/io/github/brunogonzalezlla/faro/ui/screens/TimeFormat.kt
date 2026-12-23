@@ -12,3 +12,9 @@ fun formatPlaybackTime(ms: Long): String {
 /** Time left, Apple-style with a leading minus: "-3:20". */
 fun formatRemaining(positionMs: Long, durationMs: Long): String =
     "-" + formatPlaybackTime(durationMs - positionMs)
+
+/**
+ * Whole seconds, as music players count them (Spotify cuts the fraction off): "-" + time left
+ * from these adds up with the time played to the track's length.
+ */
+fun Long.wholeSeconds(): Long = coerceAtLeast(0) / 1000 * 1000

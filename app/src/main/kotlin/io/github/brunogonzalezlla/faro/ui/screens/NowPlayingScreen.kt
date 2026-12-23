@@ -119,7 +119,7 @@ fun NowPlayingScreen(viewModel: MainViewModel) {
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(formatPlaybackTime(positionMs), style = FaroType.caption, color = Color.White.copy(alpha = 0.6f))
-                        Text(formatRemaining(positionMs, durationMs), style = FaroType.caption, color = Color.White.copy(alpha = 0.6f))
+                        Text(formatRemaining(positionMs.wholeSeconds(), durationMs.wholeSeconds()), style = FaroType.caption, color = Color.White.copy(alpha = 0.6f))
                     }
                 }
             }
