@@ -74,8 +74,12 @@ import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -197,6 +201,11 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     lateinit var dacpPlayer: DacpPlayer
         private set
     private val _mainHandler = Handler(Looper.getMainLooper())
+    // from the first sound of an audio session to its teardown
+    private val _soundComing = MutableStateFlow(false)
+    // main thread only
+    private var _serverPort = 0
+    private var _videoOffered = true
     @Volatile private var _coverArtBytes: ByteArray? = null
     @Volatile private var _coverArtAt = 0L
     private var mediaSession: MediaSessionCompat? = null
@@ -362,6 +371,20 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
                 .collect { audioRenderer.updateConfig(it) }
         }
         lifecycleScope.launch {
+            combine(
+                prefs.observe { this[Prefs.VIDEO_DURING_MUSIC] }, _audioOnly, _soundComing, _videoPlaybackActive, _connectionCount,
+                ::withholdsVideo,
+            ).distinctUntilChanged().collectLatest { withhold ->
+                if (withhold) {
+                    delay(STOP_OFFERING_VIDEO_MS)
+                    _offerVideo(false)
+                } else {
+                    if (!_videoOffered) delay(OFFER_VIDEO_AGAIN_MS)
+                    _offerVideo(true)
+                }
+            }
+        }
+        lifecycleScope.launch {
             prefs.observe { this[Prefs.SYNC_CLIENT_VOLUME] }.collect {
                 _syncClientVol = it
                 _clientVolDriveEnd()
@@ -469,16 +492,9 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         }
 
         // register mdns services
-        val raopTxt = NativeBridge.nativeGetRaopTxtRecords(nativeHandle) ?: emptyMap()
-        val airplayTxt = NativeBridge.nativeGetAirplayTxtRecords(nativeHandle) ?: emptyMap()
-        val raopName = NativeBridge.nativeGetRaopServiceName(nativeHandle) ?: "AirPlay"
-        val resolvedName = NativeBridge.nativeGetServerName(nativeHandle) ?: effectiveName
-
-        val services = buildList {
-            if (advertiseAudio) add(MdnsService(raopName, "_raop._tcp", port, raopTxt))
-            add(MdnsService(resolvedName, "_airplay._tcp", port, airplayTxt))
-        }
-        nsdManager?.register(services)
+        _serverPort = port
+        _videoOffered = true
+        nsdManager?.register(_mdnsServices())
 
         _serverState.value = ServerState.RUNNING
         if (ensureServiceStarted) {
@@ -545,6 +561,27 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         stopSelf()
     }
 
+    private fun _mdnsServices(): List<MdnsService> {
+        val raopTxt = NativeBridge.nativeGetRaopTxtRecords(nativeHandle) ?: emptyMap()
+        val airplayTxt = NativeBridge.nativeGetAirplayTxtRecords(nativeHandle) ?: emptyMap()
+        val raopName = NativeBridge.nativeGetRaopServiceName(nativeHandle) ?: "AirPlay"
+        val name = NativeBridge.nativeGetServerName(nativeHandle)
+            ?: prefs[Prefs.SERVER_NAME].ifBlank { Prefs.SERVER_NAME.def }
+        return buildList {
+            if (prefs[Prefs.ADVERTISE_AUDIO]) add(MdnsService(raopName, "_raop._tcp", _serverPort, raopTxt))
+            add(MdnsService(name, "_airplay._tcp", _serverPort, airplayTxt))
+        }
+    }
+
+    /** Main thread only. Announces again with or without video; see [withholdsVideo]. */
+    private fun _offerVideo(offered: Boolean) {
+        if (offered == _videoOffered || nativeHandle == 0L || !prefs[Prefs.ADVERTISE_VIDEO]) return
+        _videoOffered = offered
+        NativeBridge.nativeOfferVideo(nativeHandle, _serverPort, offered)
+        nsdManager?.replace(_mdnsServices())
+        log(if (offered) "Video offered again" else "Video not offered while music plays")
+    }
+
     private fun _restartServer() {
         if (_serverState.value != ServerState.RUNNING) return
         _shutdown()
@@ -568,6 +605,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
         airPlayVideoPlayer.stop()
         mediaSession?.isActive = false
         _audioOnly.value = false
+        _soundComing.value = false
         _videoPlaybackActive.value = false
         _mirroringActive.value = false
         _videoPlaybackInfo.value = VideoPlaybackInfo()
@@ -869,6 +907,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
             // last client gone: release audio output devices to save power
             audioRenderer.stop()
             _audioOnly.value = false
+            _soundComing.value = false
             _lastVideoPollAt = 0
             _videoPollSuppressed = false
             _coverArtBytes = null
@@ -939,6 +978,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     }
 
     override fun onAudioPlaying(playing: Boolean) {
+        if (playing) _soundComing.value = true
         if (_audioOnly.value) _setPlaying(playing)
     }
 
@@ -965,6 +1005,7 @@ class AirPlayService : LifecycleService(), RaopCallbackHandler, LogListener {
     }
 
     override fun onAudioTeardown() {
+        _soundComing.value = false
         _setPlaying(false)
     }
 

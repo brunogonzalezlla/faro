@@ -31,6 +31,8 @@
     <string name="adv_mirroring">Calidad al duplicar</string>
     <string name="adv_mirroring_hint">Compatible evita H.265, para teles que van mal con él</string>
     <string name="adv_mirroring_compatible">Compatible</string>
+    <string name="adv_video_during_music">Vídeos mientras suena música</string>
+    <string name="adv_video_during_music_hint">Si lo quitas, los vídeos se quedan en el iPhone</string>
     <string name="adv_open_on_send">Abrir al enviar algo</string>
     <string name="adv_open_on_send_hint">Aunque estés usando otra app</string>
     <string name="adv_phone_volume">Volumen desde el iPhone</string>

@@ -112,5 +112,8 @@ object Prefs {
     val ADVERTISE_VIDEO = bool("advertise_video", true, restart = true)
     val ADVERTISE_MIRRORING = bool("advertise_mirroring", true, restart = true)
     val ADVERTISE_AUDIO = bool("advertise_audio", true, restart = true)
+    // off: while music plays the TV offers no video, so the iPhone's apps play theirs on the phone
+    // (adverts that autoplay in a feed included) instead of taking the TV over
+    val VIDEO_DURING_MUSIC = bool("video_during_music", false)
     val LAUNCH_ON_CONNECT = bool("launch_on_connect", true)
 }

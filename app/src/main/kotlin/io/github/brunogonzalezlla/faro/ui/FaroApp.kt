@@ -108,6 +108,7 @@ private fun IdleHost(viewModel: MainViewModel, name: String, showOverlayHint: Bo
         audioDelayMs = viewModel.pref(Prefs.AUDIO_LATENCY_MS).collectAsState().value,
         phoneVolume = viewModel.pref(Prefs.SYNC_CLIENT_VOLUME).collectAsState().value,
         mirroringCodec = viewModel.pref(Prefs.H265).collectAsState().value,
+        videoDuringMusic = viewModel.pref(Prefs.VIDEO_DURING_MUSIC).collectAsState().value,
         openOnSend = viewModel.pref(Prefs.LAUNCH_ON_CONNECT).collectAsState().value,
         allowTakeover = viewModel.pref(Prefs.ALLOW_NEW_CONN).collectAsState().value,
     )
@@ -170,6 +171,7 @@ private fun IdleHost(viewModel: MainViewModel, name: String, showOverlayHint: Bo
                     if (new.audioDelayMs != advanced.audioDelayMs) viewModel.set(Prefs.AUDIO_LATENCY_MS, new.audioDelayMs)
                     if (new.phoneVolume != advanced.phoneVolume) viewModel.set(Prefs.SYNC_CLIENT_VOLUME, new.phoneVolume)
                     if (new.mirroringCodec != advanced.mirroringCodec) viewModel.set(Prefs.H265, new.mirroringCodec)
+                    if (new.videoDuringMusic != advanced.videoDuringMusic) viewModel.set(Prefs.VIDEO_DURING_MUSIC, new.videoDuringMusic)
                     if (new.openOnSend != advanced.openOnSend) viewModel.set(Prefs.LAUNCH_ON_CONNECT, new.openOnSend)
                     if (new.allowTakeover != advanced.allowTakeover) viewModel.set(Prefs.ALLOW_NEW_CONN, new.allowTakeover)
                 },

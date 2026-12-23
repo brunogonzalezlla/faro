@@ -45,6 +45,8 @@
     <string name="adv_mirroring">Mirroring quality</string>
     <string name="adv_mirroring_hint">Compatible avoids H.265, for TVs that struggle with it</string>
     <string name="adv_mirroring_compatible">Compatible</string>
+    <string name="adv_video_during_music">Videos while music plays</string>
+    <string name="adv_video_during_music_hint">Off keeps the iPhone\'s videos on the phone</string>
     <string name="adv_open_on_send">Open when you send something</string>
     <string name="adv_open_on_send_hint">Even while you\'re using another app</string>
     <string name="adv_phone_volume">Volume from the iPhone</string>
